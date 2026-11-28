@@ -31,7 +31,8 @@
 .product-card { background: #fff; border: 1px solid #e8e6e0; border-radius: 12px; overflow: hidden; transition: all 0.2s; position: relative; }
 .product-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
 .product-img { aspect-ratio: 1; background: #f4f3f0; position: relative; overflow: hidden; }
-.product-img img { width: 100%; height: 100%; object-fit: cover; }
+.product-img img { width: 100%; height: 100%; object-fit: contain; }
+.product-price { font-weight: 700; margin-bottom: 8px; }
 .organic-badge { position: absolute; top: 8px; right: 8px; background: #16a34a; color: #fff; font-size: 10px; padding: 3px 8px; border-radius: 10px; font-weight: 600; }
 
 .product-info { padding: 14px; }
@@ -149,10 +150,9 @@ let inquiry = JSON.parse(localStorage.getItem('wkf_inquiry') || '[]');
 })();
 
 async function loadProducts() {
-  // Try with auth, fallback to public
   const { data, error } = await supa
     .from('products')
-    .select('*')
+    .select('id,sku,category,subcategory,name,description,sizes,age_range,moq,image_url,is_organic,display_price_range')
     .eq('available', true)
     .order('category')
     .order('sku');
@@ -160,7 +160,7 @@ async function loadProducts() {
   const grid = document.getElementById('productGrid');
 
   if (error) {
-    grid.innerHTML = '<div class="empty-state">Could not load catalog: ' + error.message + '</div>';
+    grid.innerHTML = '<div class="empty-state">Could not load catalog. Please try again.</div>';
     return;
   }
 
@@ -171,7 +171,12 @@ async function loadProducts() {
   }
 
   allProducts = data;
-  renderProducts(data);
+  renderProducts(getFilteredProducts());
+}
+
+function escapeHtml(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value ?? '').replace(/[&<>"']/g, character => entities[character]);
 }
 
 function renderProducts(products) {
@@ -185,20 +190,24 @@ function renderProducts(products) {
 
   grid.innerHTML = products.map(p => {
     const inCart = inquiry.find(i => i.id === p.id);
-    const sizes = Array.isArray(p.sizes) ? p.sizes.join(', ') : '';
+    const metadata = [
+      p.sku,
+      Array.isArray(p.sizes) && p.sizes.length ? `Sizes: ${p.sizes.join(', ')}` : '',
+      p.moq > 0 ? `MOQ: ${p.moq} pcs` : '',
+      p.age_range
+    ].filter(Boolean).map(escapeHtml).join('<br>');
     return `
       <div class="product-card">
         <div class="product-img">
-          <img src="${p.image_url}" alt="${p.name}" loading="lazy">
+          ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">` : ''}
           ${p.is_organic ? '<span class="organic-badge">GOTS</span>' : ''}
         </div>
         <div class="product-info">
-          <div class="product-cat">${formatCategory(p.category)} · ${p.subcategory || ''}</div>
-          <div class="product-name">${p.name}</div>
-          <div class="product-meta">
-            Sizes: ${sizes}<br>
-            MOQ: ${p.moq} pcs · ${p.age_range || ''}
-          </div>
+          ${p.display_price_range ? `<div class="product-price">${escapeHtml(p.display_price_range)} <span class="product-meta">per piece · shipping separate</span></div>` : ''}
+          <div class="product-cat">${[formatCategory(p.category), p.subcategory].filter(Boolean).map(escapeHtml).join(' · ')}</div>
+          <div class="product-name">${escapeHtml(p.name)}</div>
+          <div class="product-meta">${metadata}</div>
+          ${p.description ? `<p class="product-meta">${escapeHtml(p.description)}</p>` : ''}
           <div class="product-actions">
             <button class="btn-add ${inCart ? 'added' : ''}" onclick="toggleInquiry('${p.id}')">
               ${inCart ? '✓ In inquiry' : 'Add to inquiry'}
@@ -243,7 +252,7 @@ function toggleInquiry(productId) {
       sizes: product.sizes,
       moq: product.moq,
       image_url: product.image_url,
-      quantity: product.moq,
+      quantity: product.moq > 0 ? product.moq : 1,
       selected_sizes: []
     });
   }
@@ -265,7 +274,10 @@ function getFilteredProducts() {
   const catFilters = Array.from(document.querySelectorAll('.cat-filter:checked')).map(c => c.value);
   const organicOnly = document.querySelector('.organic-filter').checked;
 
+  const search = new URLSearchParams(location.search).get('search')?.trim().toLowerCase();
+
   return allProducts.filter(p => {
+    if (search && ![p.name, p.sku].some(value => value.toLowerCase().includes(search))) return false;
     if (catFilters.length > 0 && !catFilters.includes(p.category)) return false;
     if (organicOnly && !p.is_organic) return false;
     return true;
@@ -278,7 +290,7 @@ function applyFilters() {
 
 function clearFilters() {
   document.querySelectorAll('.cat-filter, .organic-filter').forEach(c => c.checked = false);
-  renderProducts(allProducts);
+  renderProducts(getFilteredProducts());
 }
 </script>
 <script src="i18n.js"></script>
