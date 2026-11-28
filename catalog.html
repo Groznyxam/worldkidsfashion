@@ -14,9 +14,23 @@
 .cat-header p { color: #5a5550; margin: 0; }
 
 .cat-layout { display: grid; grid-template-columns: 240px 1fr; gap: 32px; }
-@media (max-width: 768px) { .cat-layout { grid-template-columns: 1fr; } }
+@media (max-width: 768px) {
+  .cat-layout { grid-template-columns: 1fr; }
+  .cat-layout .cat-sidebar { position: static; }
+}
+.cat-search { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.cat-search input { min-width: 0; flex: 1; padding: 10px; border: 1px solid #d7d4cb; border-radius: 6px; }
+.cat-search button { flex: 0 0 auto; }
+.product-img .product-logo { position: absolute; inset: 8px auto auto 8px; width: 28px; height: 28px; }
+.cat-header-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 560px) {
+  #siteHeader .hdr-inner { height: auto; padding: 8px 16px; flex-wrap: wrap; gap: 8px; }
+  .cat-wrap { padding: 0 16px; }
+}
 
 .cat-sidebar { background: #fff; border: 1px solid #e8e6e0; border-radius: 12px; padding: 20px; height: fit-content; position: sticky; top: 80px; }
+.cat-sidebar summary { font-weight: 600; cursor: pointer; }
+.cat-sidebar[open] summary { margin-bottom: 15px; }
 .filter-group { margin-bottom: 20px; }
 .filter-group h4 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #5a5550; margin: 0 0 10px; }
 .filter-option { display: flex; align-items: center; padding: 6px 0; cursor: pointer; font-size: 14px; }
@@ -62,7 +76,7 @@
 
 <header class="site-header" id="siteHeader"><div class="hdr-inner">
   <a href="index.html" class="logo-wrap"><div class="logo-icon"></div><div class="logo-text"><span class="logo-main">WorldKidsFashion</span><span class="logo-sub" data-i18n="logo_sub2">Wholesale B2B</span></div></a>
-  <nav class="hdr-nav">
+  <nav class="cat-header-nav">
     <a href="catalog.html" data-i18n="nav_catalog">Catalog</a>
     <a href="how-it-works.html" data-i18n="nav_how_it">How It Works</a>
     <a href="contact.html" data-i18n="nav_contact">Contact</a>
@@ -83,16 +97,21 @@
     <a href="register.html" class="secondary" data-i18n="x_catalog_3">Create Account</a>
   </div>
 
+  <form class="cat-search" action="catalog.html">
+    <input id="catalogSearch" name="search" type="search" aria-label="Search products" placeholder="Search by product or SKU">
+    <button class="btn-add" type="submit">Search</button>
+  </form>
   <div class="cat-layout">
 
-    <aside class="cat-sidebar">
+    <details class="cat-sidebar" id="catalogFilters" open>
+      <summary>Filters</summary>
       <div class="filter-group">
         <h4 data-i18n="filter_category">Category</h4>
         <label class="filter-option"><input type="checkbox" class="cat-filter" value="newborn" onchange="applyFilters()"> Newborn (0-3m)</label>
         <label class="filter-option"><input type="checkbox" class="cat-filter" value="baby-girl" onchange="applyFilters()"> Baby Girl (3-24m)</label>
         <label class="filter-option"><input type="checkbox" class="cat-filter" value="baby-boy" onchange="applyFilters()"> Baby Boy (3-24m)</label>
         <label class="filter-option"><input type="checkbox" class="cat-filter" value="girls" onchange="applyFilters()"> Girls (2-14y)</label>
-        <label class="filter-option"><input type="checkbox" class="cat-filter" value="boys" onchange="applyFilters()"> Boys (2-14y)</label>
+        <label class="filter-option"><input type="checkbox" class="cat-filter" value="boys" onchange="applyFilters()"> Boys</label>
         <label class="filter-option"><input type="checkbox" class="cat-filter" value="organic" onchange="applyFilters()"> Organic / GOTS</label>
       </div>
       <div class="filter-group">
@@ -100,7 +119,7 @@
         <label class="filter-option"><input type="checkbox" class="organic-filter" onchange="applyFilters()"> Organic / GOTS only</label>
       </div>
       <button class="filter-clear" onclick="clearFilters()" data-i18n="btn_clear">Clear All</button>
-    </aside>
+    </details>
 
     <main class="cat-main">
       <div class="cat-toolbar">
@@ -120,11 +139,21 @@
   <span class="cart-count" id="cartCount">0</span>
 </a>
 
+<script src="catalog-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = 'https://szzgsablhmzvbicfhvkb.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_rCbZMyWXL20Yx-hlsC6v3w_f4tjgNPJ';
-const supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supa = supabase.createClient(wkfCatalog.url, wkfCatalog.key);
+const catalogParams = new URLSearchParams(location.search);
+const searchInput = document.getElementById('catalogSearch');
+if (matchMedia('(max-width: 768px)').matches) document.getElementById('catalogFilters').open = false;
+searchInput.value = catalogParams.get('search') || catalogParams.get('sku') || '';
+
+for (const filter of document.querySelectorAll('.cat-filter')) {
+  const category = catalogParams.get('cat');
+  filter.checked = category === filter.value
+    || (category === 'baby' && filter.value.startsWith('baby-'));
+}
+document.querySelector('.organic-filter').checked = catalogParams.get('cert') === 'organic';
 
 let allProducts = [];
 let currentUser = null;
@@ -150,17 +179,14 @@ let inquiry = JSON.parse(localStorage.getItem('wkf_inquiry') || '[]');
 })();
 
 async function loadProducts() {
-  const { data, error } = await supa
-    .from('products')
-    .select('id,sku,category,subcategory,name,description,sizes,age_range,moq,image_url,is_organic,display_price_range')
-    .eq('available', true)
-    .order('category')
-    .order('sku');
-
   const grid = document.getElementById('productGrid');
+  let data;
 
-  if (error) {
+  try {
+    data = await wkfCatalog.load();
+  } catch {
     grid.innerHTML = '<div class="empty-state">Could not load catalog. Please try again.</div>';
+    document.getElementById('resultCount').textContent = '';
     return;
   }
 
@@ -200,6 +226,7 @@ function renderProducts(products) {
       <div class="product-card">
         <div class="product-img">
           ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">` : ''}
+          ${p.image_url ? '<img class="product-logo" src="favicon.svg" alt="">' : ''}
           ${p.is_organic ? '<span class="organic-badge">GOTS</span>' : ''}
         </div>
         <div class="product-info">
@@ -274,10 +301,12 @@ function getFilteredProducts() {
   const catFilters = Array.from(document.querySelectorAll('.cat-filter:checked')).map(c => c.value);
   const organicOnly = document.querySelector('.organic-filter').checked;
 
-  const search = new URLSearchParams(location.search).get('search')?.trim().toLowerCase();
+  const search = catalogParams.get('search');
+  const sku = catalogParams.get('sku');
 
   return allProducts.filter(p => {
-    if (search && ![p.name, p.sku].some(value => value.toLowerCase().includes(search))) return false;
+    if (sku && p.sku !== sku) return false;
+    if (search && !wkfCatalog.matches(p, search)) return false;
     if (catFilters.length > 0 && !catFilters.includes(p.category)) return false;
     if (organicOnly && !p.is_organic) return false;
     return true;
@@ -289,6 +318,9 @@ function applyFilters() {
 }
 
 function clearFilters() {
+  for (const key of ['sku', 'search', 'cat', 'cert']) catalogParams.delete(key);
+  history.replaceState(null, '', location.pathname);
+  searchInput.value = '';
   document.querySelectorAll('.cat-filter, .organic-filter').forEach(c => c.checked = false);
   renderProducts(getFilteredProducts());
 }
