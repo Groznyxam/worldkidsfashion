@@ -181,17 +181,22 @@ let inquiry = JSON.parse(localStorage.getItem('wkf_inquiry') || '[]');
   document.getElementById('inquiryFormBox').style.display = 'block';
 })();
 
+function escapeHtml(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value ?? '').replace(/[&<>"']/g, character => entities[character]);
+}
+
 function renderItems() {
   const list = document.getElementById('itemList');
   list.innerHTML = inquiry.map((item, idx) => `
     <div class="item-row">
-      <img src="${item.image_url}" class="item-img" alt="${item.name}">
+      <img src="${escapeHtml(item.image_url)}" class="item-img" alt="${escapeHtml(item.name)}">
       <div>
-        <div class="item-name">${item.name}</div>
-        <div class="item-meta">SKU: ${item.sku} · MOQ: ${item.moq} pcs</div>
+        <div class="item-name">${escapeHtml(item.name)}</div>
+        <div class="item-meta">SKU: ${escapeHtml(item.sku)}${item.moq > 0 ? ` · MOQ: ${Number(item.moq)} pcs` : ''}</div>
       </div>
       <div class="item-controls">
-        <input type="number" class="qty-input" min="${item.moq}" value="${item.quantity}" onchange="updateQty(${idx}, this.value)" placeholder="Qty">
+        <input type="number" class="qty-input" min="${Number(item.moq) || 1}" value="${Number(item.quantity) || 1}" onchange="updateQty(${idx}, this.value)" placeholder="Qty">
         <button class="remove-btn" onclick="removeItem(${idx})">✕</button>
       </div>
     </div>
@@ -199,8 +204,9 @@ function renderItems() {
 }
 
 function updateQty(idx, value) {
-  const qty = parseInt(value) || inquiry[idx].moq;
-  inquiry[idx].quantity = Math.max(qty, inquiry[idx].moq);
+  const minQuantity = Number(inquiry[idx].moq) || 1;
+  const qty = Number.parseInt(value, 10) || minQuantity;
+  inquiry[idx].quantity = Math.max(qty, minQuantity);
   localStorage.setItem('wkf_inquiry', JSON.stringify(inquiry));
   renderItems();
 }

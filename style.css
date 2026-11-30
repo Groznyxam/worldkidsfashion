@@ -1053,3 +1053,13 @@ body.wkf-mnav-open .wkf-mnav-overlay { opacity:1; visibility:visible; }
 [dir="rtl"] body.wkf-mnav-open .wkf-mnav { transform:translateX(0); }
 @media (max-width:960px) { .wkf-burger { display:inline-flex; } }
 @media (prefers-reduced-motion: reduce) { .wkf-mnav, .wkf-mnav-overlay { transition:none !important; } }
+
+.home-product { color: var(--ink); }
+.home-product-image {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  display: block;
+  background: var(--silk);
+}
+.home-product-name, .home-product-price { display: block; padding: 8px 12px; }
