@@ -97,7 +97,7 @@
     <a href="register.html" class="secondary" data-i18n="x_catalog_3">Create Account</a>
   </div>
 
-  <form class="cat-search" action="catalog.html">
+  <form id="catalogForm" class="cat-search" action="catalog.html">
     <input id="catalogSearch" name="search" type="search" aria-label="Search products" placeholder="Search by product or SKU">
     <button class="btn-add" type="submit">Search</button>
   </form>
@@ -107,16 +107,16 @@
       <summary>Filters</summary>
       <div class="filter-group">
         <h4 data-i18n="filter_category">Category</h4>
-        <label class="filter-option"><input type="checkbox" class="cat-filter" value="newborn" onchange="applyFilters()"> Newborn (0-3m)</label>
-        <label class="filter-option"><input type="checkbox" class="cat-filter" value="baby-girl" onchange="applyFilters()"> Baby Girl (3-24m)</label>
-        <label class="filter-option"><input type="checkbox" class="cat-filter" value="baby-boy" onchange="applyFilters()"> Baby Boy (3-24m)</label>
-        <label class="filter-option"><input type="checkbox" class="cat-filter" value="girls" onchange="applyFilters()"> Girls (2-14y)</label>
-        <label class="filter-option"><input type="checkbox" class="cat-filter" value="boys" onchange="applyFilters()"> Boys</label>
-        <label class="filter-option"><input type="checkbox" class="cat-filter" value="organic" onchange="applyFilters()"> Organic / GOTS</label>
+        <label class="filter-option"><input type="checkbox" class="cat-filter" form="catalogForm" name="cat" value="newborn" onchange="applyFilters()"> Newborn (0-3m)</label>
+        <label class="filter-option"><input type="checkbox" class="cat-filter" form="catalogForm" name="cat" value="baby-girl" onchange="applyFilters()"> Baby Girl (3-24m)</label>
+        <label class="filter-option"><input type="checkbox" class="cat-filter" form="catalogForm" name="cat" value="baby-boy" onchange="applyFilters()"> Baby Boy (3-24m)</label>
+        <label class="filter-option"><input type="checkbox" class="cat-filter" form="catalogForm" name="cat" value="girls" onchange="applyFilters()"> Girls (2-14y)</label>
+        <label class="filter-option"><input type="checkbox" class="cat-filter" form="catalogForm" name="cat" value="boys" onchange="applyFilters()"> Boys</label>
+        <label class="filter-option"><input type="checkbox" class="cat-filter" form="catalogForm" name="cat" value="organic" onchange="applyFilters()"> Organic / GOTS</label>
       </div>
       <div class="filter-group">
         <h4 data-i18n="acc_type">Type</h4>
-        <label class="filter-option"><input type="checkbox" class="organic-filter" onchange="applyFilters()"> Organic / GOTS only</label>
+        <label class="filter-option"><input type="checkbox" class="organic-filter" form="catalogForm" name="cert" value="organic" onchange="applyFilters()"> Organic / GOTS only</label>
       </div>
       <button class="filter-clear" onclick="clearFilters()" data-i18n="btn_clear">Clear All</button>
     </details>
@@ -148,10 +148,10 @@ const searchInput = document.getElementById('catalogSearch');
 if (matchMedia('(max-width: 768px)').matches) document.getElementById('catalogFilters').open = false;
 searchInput.value = catalogParams.get('search') || catalogParams.get('sku') || '';
 
+const categories = catalogParams.getAll('cat');
 for (const filter of document.querySelectorAll('.cat-filter')) {
-  const category = catalogParams.get('cat');
-  filter.checked = category === filter.value
-    || (category === 'baby' && filter.value.startsWith('baby-'));
+  filter.checked = categories.includes(filter.value)
+    || (categories.includes('baby') && filter.value.startsWith('baby-'));
 }
 document.querySelector('.organic-filter').checked = catalogParams.get('cert') === 'organic';
 

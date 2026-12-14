@@ -1,0 +1,33 @@
+name: Browser checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+          echo "NODE_PATH=$RUNNER_TEMP/browser/node_modules" >> "$GITHUB_ENV"
+      - name: Check catalog search and filters
+        run: |
+          node --check app.js
+          node --check catalog-data.js
+          node --check i18n.js
+          python3 -m http.server 4173 --bind 127.0.0.1 &
+          trap 'kill "$!"' EXIT
+          curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:4173/catalog.html -o /dev/null
+          node .github/tests/catalog.cjs
