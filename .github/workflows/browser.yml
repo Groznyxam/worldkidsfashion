@@ -8,19 +8,19 @@ permissions:
   contents: read
 jobs:
   chromium:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Install browser
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright@1.56.1
-          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps --only-shell chromium
           echo "NODE_PATH=$RUNNER_TEMP/browser/node_modules" >> "$GITHUB_ENV"
       - name: Check catalog search and filters
         run: |
