@@ -1,0 +1,39 @@
+name: Supabase CDN dependency audit
+on:
+  push:
+    branches: [security/cdn-audit]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check published CDN package and audit npm dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir wkf-cdn-audit
+          cd wkf-cdn-audit
+          CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js'
+          curl -fsSL --max-time 30 --dump-header floating.headers "$CDN@2" -o floating.js
+          curl -fsSL --max-time 30 "$CDN@2/package.json" -o cdn.json
+          VERSION=$(node -p "require('./cdn.json').version")
+          [[ "$VERSION" =~ ^2\.[0-9]+\.[0-9]+$ ]]
+          echo "CDN_VERSION $VERSION"
+          grep -iE '^x-jsd-version:' floating.headers || true
+          curl -fsSL --max-time 30 "$CDN@$VERSION" -o pinned.js
+          if cmp -s floating.js pinned.js; then echo 'CDN_BUNDLE_MATCH true'; else echo 'CDN_BUNDLE_MATCH false'; fi
+          echo "CDN_SRI sha384-$(openssl dgst -sha384 -binary pinned.js | openssl base64 -A)"
+          npm init -y >/dev/null
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact "@supabase/supabase-js@$VERSION"
+          npm audit --omit=dev --json > audit.json || true
+          node <<'NODE'
+          const r = require('./audit.json');
+          if (!r.metadata || !r.vulnerabilities) throw Error('npm audit did not return valid results');
+          console.log('AUDIT_RESULT ' + JSON.stringify({counts:r.metadata.vulnerabilities,findings:Object.entries(r.vulnerabilities).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(a=>typeof a==='string'?a:({title:a.title,url:a.url,range:a.range}))}))}));
+          NODE
