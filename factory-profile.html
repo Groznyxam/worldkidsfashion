@@ -81,7 +81,7 @@ body { font-family: 'DM Sans', sans-serif; background: #f8f6f2; color: #1a1a1a; 
     <div class="fg"><label data-t="l_address">Address</label><input type="text" id="address"></div>
     <div class="fg-grid">
       <div class="fg"><label data-t="l_city">City</label><input type="text" id="city"></div>
-      <div class="fg"><label data-t="l_country">Country</label><input type="text" id="country"></div>
+      <div class="fg"><label data-t="l_country">Country</label><select id="country" required><option value="">Select country / territory</option></select></div>
     </div>
   </div>
 
@@ -118,6 +118,7 @@ body { font-family: 'DM Sans', sans-serif; background: #f8f6f2; color: #1a1a1a; 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="countries.js"></script>
 <script>
 const SUPABASE_URL = 'https://szzgsablhmzvbicfhvkb.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_rCbZMyWXL20Yx-hlsC6v3w_f4tjgNPJ';
@@ -172,7 +173,7 @@ let currentLang = 'en';
   document.getElementById('website').value = f.website || '';
   document.getElementById('address').value = f.address || '';
   document.getElementById('city').value = f.city || '';
-  document.getElementById('country').value = f.country || '';
+  WKFCountries.fill(document.getElementById('country'),f.country);
   document.getElementById('taxNumber').value = f.tax_number || '';
   document.getElementById('registrationNumber').value = f.registration_number || '';
   document.getElementById('capacity').value = f.monthly_capacity || '';
@@ -201,6 +202,7 @@ function setLang(lang) {
 }
 
 async function saveProfile() {
+  if (!WKFCountries.canonical(document.getElementById('country').value)) { alert('Please select a valid country.'); return; }
   const btn = document.getElementById('saveBtn');
   const msg = document.getElementById('saveMsg');
   btn.disabled = true;

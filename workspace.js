@@ -26,7 +26,7 @@
   }
   async function applications(){
     $('application').hidden=false;text('roleLabel','Manufacturer registration');text('welcome',profile.company||'Company verification');text('accountStatus','Your manufacturer access is pending review.');
-    const form=$('applicationForm'),button=form.querySelector('button');for(const [k,v] of Object.entries({company_name:profile.company,contact_person:[profile.first_name,profile.last_name].filter(Boolean).join(' '),country:profile.country,phone:profile.phone}))form.elements[k].value=v||'';
+    const form=$('applicationForm'),button=form.querySelector('button');WKFCountries.fill(form.elements.country,profile.country);for(const [k,v] of Object.entries({company_name:profile.company,contact_person:[profile.first_name,profile.last_name].filter(Boolean).join(' '),country:profile.country,phone:profile.phone}))form.elements[k].value=k==='country'?WKFCountries.canonical(v):v||'';
     button.disabled=true;
     try{const submitted=await query(client.from('wkf_supplier_applications').select('status,review_note').eq('user_id',user.id).maybeSingle());
       if(submitted){message('applicationMessage','Application: '+submitted.status+(submitted.review_note?' — '+submitted.review_note:''));return;}button.disabled=false;

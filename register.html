@@ -195,15 +195,7 @@
 
           <div class="reg-group">
             <label class="reg-label" for="reg-country" data-i18n="acc_country">Country *</label>
-            <select class="reg-input" id="reg-country" required>
-              <option value="">Select country</option>
-              <option>France</option><option>Germany</option><option>Norway</option>
-              <option>Sweden</option><option>Netherlands</option><option>Belgium</option>
-              <option>United Kingdom</option><option>Poland</option><option>Russia</option>
-              <option>Ukraine</option><option>Georgia</option><option>United States</option>
-              <option>Canada</option><option>Australia</option><option>UAE</option>
-              <option>Turkey</option><option>Other</option>
-            </select>
+            <select class="reg-input" id="reg-country" required><option value="">Select country / territory</option></select>
           </div>
 
           <div class="reg-group">
@@ -363,17 +355,19 @@ async function handleRegister() {
   ['reg-first','reg-last','reg-email','reg-pass','reg-company','reg-type','reg-country'].forEach(id => setFieldError(id, false));
 
   // Validation
-  if (!first) { setFieldError('reg-first', true); showError('First name is required.'); return; }
-  if (!last) { setFieldError('reg-last', true); showError('Last name is required.'); return; }
+  if (!WKFCountries.person(first)) { setFieldError('reg-first', true); showError('First name is required.'); return; }
+  if (!WKFCountries.person(last)) { setFieldError('reg-last', true); showError('Last name is required.'); return; }
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     setFieldError('reg-email', true); showError('Please enter a valid business email.'); return;
   }
   if (!pass || pass.length < 8) {
     setFieldError('reg-pass', true); showError('Password must be at least 8 characters.'); return;
   }
-  if (!company) { setFieldError('reg-company', true); showError('Company name is required.'); return; }
-  if (!type) { setFieldError('reg-type', true); showError('Please select your business type.'); return; }
-  if (!country) { setFieldError('reg-country', true); showError('Please select your country.'); return; }
+  if (!WKFCountries.company(company)) { setFieldError('reg-company', true); showError('Company name is required.'); return; }
+  if (!['boutique','online','marketplace','distributor','brand','other','manufacturer'].includes(type)) { setFieldError('reg-type', true); showError('Please select your business type.'); return; }
+  if (!WKFCountries.canonical(country)) { setFieldError('reg-country', true); showError('Please select your country.'); return; }
+  if (!WKFCountries.phone(phone)) { setFieldError('reg-phone', true); showError('Enter an international phone number starting with +, or leave it blank.'); return; }
+  if (!WKFCountries.website(website)) { setFieldError('reg-website', true); showError('Enter a valid http:// or https:// website, or leave it blank.'); return; }
   if (!terms) { showError('You must agree to the Terms & Privacy Policy to continue.'); return; }
 
   lastSubmit = now;
@@ -393,7 +387,7 @@ async function handleRegister() {
           last_name: last,
           company: company,
           business_type: type,
-          country: country,
+          country: WKFCountries.canonical(country),
           phone: phone,
           website: website,
           consent_wholesale: wholesale,
@@ -417,7 +411,7 @@ async function handleRegister() {
         setFieldError('reg-pass', true);
         showError('Password too weak. Use at least 8 characters with mix of letters and numbers.');
       } else {
-        showError('Registration failed: ' + error.message);
+        showError('Registration failed: check your name, company, country, business type and contact details, then try again.');
       }
       return;
     }
@@ -452,6 +446,8 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+<script src="countries.js"></script>
+<script>WKFCountries.fill(document.getElementById("reg-country"));</script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 <script>wkfInitLang();</script>
