@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script>if(new URLSearchParams(location.search).get('reset')==='true'||new URLSearchParams(location.hash.slice(1)).get('type')==='recovery'){location.replace('reset-password.html'+location.search+location.hash);}</script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Account — WorldKidsFashion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,7 +62,7 @@ td { padding: 12px; border-top: 1px solid #f0eee8; }
 
 <div class="acc-wrap" id="accWrap" style="display:none">
   <div class="acc-header">
-    <h1 data-i18n="acc_h">My Account</h1>
+    <h1 data-i18n="acc_h">My Account</h1><a href="workspace.html">Open buyer workspace</a>
     <button class="btn-signout" onclick="handleSignOut()" data-i18n="acc_signout">Sign Out</button>
   </div>
 

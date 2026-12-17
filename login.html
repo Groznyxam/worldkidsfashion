@@ -69,17 +69,17 @@ const supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       // Show a message instead of redirecting automatically
       const box = document.querySelector('.auth-box');
       if (box) {
-        let target = 'account.html';
+        let target = 'workspace.html';
         if (profile) {
           if (profile.role === 'admin' || profile.role === 'manager') target = 'admin.html';
-          else if (profile.role === 'factory') target = 'factory-dashboard.html';
+          else if (profile.role === 'factory') target = 'workspace.html';
         }
         const existingMsg = document.getElementById('alreadyLoggedIn');
         if (!existingMsg) {
           const msg = document.createElement('div');
           msg.id = 'alreadyLoggedIn';
           msg.style.cssText = 'background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;padding:16px;border-radius:8px;margin-bottom:20px;text-align:center';
-          msg.innerHTML = 'You are already signed in as <strong>' + session.user.email + '</strong>.<br><br>' +
+          msg.innerHTML = 'You are already signed in.<br><br>' +
             '<a href="' + target + '" style="display:inline-block;padding:10px 20px;background:#1a1a1a;color:#fff;text-decoration:none;border-radius:6px;margin-right:8px">Continue</a>' +
             '<button onclick="handleSignOutFirst()" style="padding:10px 20px;background:transparent;color:#1a1a1a;border:1px solid #1a1a1a;border-radius:6px;cursor:pointer;font-family:inherit">Sign out</button>';
           box.insertBefore(msg, box.querySelector('form'));
@@ -164,16 +164,16 @@ async function handleLogin(e) {
 
       if (profileError || !profile) {
         // Profile not found — shouldn't happen but redirect to account anyway
-        window.location.href = 'account.html';
+        window.location.href = 'workspace.html';
         return;
       }
 
       if (profile.role === 'admin' || profile.role === 'manager') {
         window.location.href = 'admin.html';
       } else if (profile.role === 'factory') {
-        window.location.href = 'factory-dashboard.html';
+        window.location.href = 'workspace.html';
       } else {
-        window.location.href = 'account.html';
+        window.location.href = 'workspace.html';
       }
     }
   } catch (err) {
@@ -208,7 +208,7 @@ async function handleForgotPassword(e) {
       return;
     }
 
-    showSuccess('Password reset link sent to ' + email + '. Please check your inbox (and spam folder).');
+    showSuccess('If this email is registered, a password recovery link will be sent. Check the inbox and spam folder.');
   } catch (err) {
     showError('Network error. Please try again.');
     console.error(err);

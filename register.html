@@ -189,6 +189,7 @@
               <option value="distributor">Distributor / wholesaler</option>
               <option value="brand">Private label brand</option>
               <option value="other">Other wholesale buyer</option>
+              <option value="manufacturer">Manufacturer / factory (verification required)</option>
             </select>
           </div>
 
@@ -454,5 +455,6 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 <script>wkfInitLang();</script>
+<script>if(new URLSearchParams(location.search).get('manufacturer')==='1')document.getElementById('reg-type').value='manufacturer';</script>
 </body>
 </html>
