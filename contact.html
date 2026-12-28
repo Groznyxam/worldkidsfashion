@@ -8,6 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+  .contact-layout { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .contact-actions { display:grid; gap:10px; }
+  .contact-actions button { padding:13px 15px; border:1px solid var(--ink); border-radius:var(--r); font:600 0.95rem 'DM Sans',sans-serif; cursor:pointer; }
+  .contact-actions button:first-child { color:#fff; background:var(--ink); }
+  .contact-actions button:not(:first-child) { color:var(--ink); background:var(--white); }
+  .contact-actions button:focus-visible { outline:2px solid var(--red); outline-offset:3px; }
+  @media(max-width:760px) { .contact-layout { grid-template-columns:1fr!important; gap:30px!important; padding-top:32px!important; } .contact-panel { padding:24px!important; } }
+</style>
 </head>
 <body>
 <div class="announce" aria-hidden="true"><div class="announce-track">
@@ -38,7 +47,7 @@
 </div></header>
 <div style="background:var(--silk);border-bottom:1px solid var(--border);padding:12px 0"><div class="container" style="font-size:.82rem;color:var(--stone)"><a href="index.html" style="color:var(--stone)" data-i18n="bc_home">Home</a> › Contact</div></div>
 
-<div class="container" style="padding-top:60px;padding-bottom:80px;display:grid;grid-template-columns:1fr 1fr;gap:80px;max-width:1100px">
+<div class="container contact-layout" style="padding-top:60px;padding-bottom:80px;display:grid;gap:80px;max-width:1100px">
   <div>
     <h1 style="font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:300;margin-bottom:16px"><span data-i18n="contact_h1">Get in Touch</span></h1>
     <p style="color:var(--stone);font-size:1rem;line-height:1.9;margin-bottom:36px"><span data-i18n="contact_sub">For wholesale inquiries, private label requests, sample orders or general questions. Our team speaks English, Russian, Turkish and French.</span></p>
@@ -80,40 +89,43 @@
   </div>
 
   <div>
-    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--r-xl);padding:36px">
-      <h2 style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;margin-bottom:20px"><span data-i18n="contact_form_h">Send a Message</span></h2>
-      <div id="contactForm">
+    <div class="contact-panel" style="background:var(--white);border:1px solid var(--border);border-radius:var(--r-xl);padding:36px">
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;margin-bottom:20px"><span data-i18n="contact_draft_h">Prepare your inquiry</span></h2>
+      <form id="contactForm" onsubmit="return false;">
+        <p data-i18n="contact_draft_intro" style="color:var(--stone);font-size:.9rem;margin-bottom:18px">Fill in your details, then choose email or WhatsApp. You send the message in the app; nothing is sent by filling this form.</p>
         <div style="margin-bottom:16px">
-          <label style="display:block;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--stone);margin-bottom:6px" data-i18n="acc_name">Name *</label>
-          <input id="c-name" type="text" style="width:100%;padding:12px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:.92rem;box-sizing:border-box" required>
+          <label for="c-name" style="display:block;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--stone);margin-bottom:6px" data-i18n="acc_name">Name *</label>
+          <input id="c-name" type="text" autocomplete="name" maxlength="120" style="width:100%;padding:12px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:.92rem;box-sizing:border-box" required>
         </div>
         <div style="margin-bottom:16px">
-          <label style="display:block;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--stone);margin-bottom:6px" data-i18n="x_contact_5">Business Email *</label>
-          <input id="c-email" type="email" style="width:100%;padding:12px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:.92rem;box-sizing:border-box" required>
+          <label for="c-email" style="display:block;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--stone);margin-bottom:6px" data-i18n="x_contact_5">Business Email *</label>
+          <input id="c-email" type="email" autocomplete="email" maxlength="254" style="width:100%;padding:12px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:.92rem;box-sizing:border-box" required>
         </div>
         <div style="margin-bottom:16px">
-          <label style="display:block;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--stone);margin-bottom:6px" data-i18n="x_contact_6">Subject</label>
+          <label for="c-subject" style="display:block;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--stone);margin-bottom:6px" data-i18n="x_contact_6">Subject</label>
           <select id="c-subject" style="width:100%;padding:12px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:.92rem;box-sizing:border-box">
-            <option>Wholesale order inquiry</option>
-            <option>Private label request</option>
-            <option>Custom production</option>
-            <option>Sample order</option>
-            <option>Shipping question</option>
-            <option>Other</option>
+            <option value="wholesale" data-i18n="contact_subject_0">Wholesale order inquiry</option>
+            <option value="private-label" data-i18n="contact_subject_1">Private label request</option>
+            <option value="custom" data-i18n="contact_subject_2">Custom production</option>
+            <option value="sample" data-i18n="contact_subject_3">Sample order</option>
+            <option value="shipping" data-i18n="contact_subject_4">Shipping question</option>
+            <option value="other" data-i18n="contact_subject_5">Other</option>
           </select>
         </div>
         <div style="margin-bottom:20px">
-          <label style="display:block;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--stone);margin-bottom:6px" data-i18n="x_contact_7">Message *</label>
-          <textarea id="c-msg" rows="5" style="width:100%;padding:12px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:.92rem;box-sizing:border-box;resize:vertical" placeholder="Describe your inquiry, product needs, quantities or questions…"></textarea>
+          <label for="c-msg" style="display:block;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--stone);margin-bottom:6px" data-i18n="x_contact_7">Message *</label>
+          <textarea id="c-msg" rows="5" required maxlength="1000" data-i18n-ph="contact_draft_placeholder" style="width:100%;padding:12px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:.92rem;box-sizing:border-box;resize:vertical" placeholder="Product or request type, age range, quantities, destination country, delivery deadline…"></textarea>
         </div>
-        <button onclick="sendContact()" style="width:100%;padding:14px;background:var(--ink);color:#fff;border:none;border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;cursor:pointer" data-i18n="x_contact_8">Send Message →</button>
-        <p style="font-size:.75rem;color:var(--mist);margin-top:12px;text-align:center">We respond within 1 business day. Your data is handled per our <a href="privacy.html" style="color:var(--stone)" data-i18n="ft_privacy">Privacy Policy</a>.</p>
-      </div>
-      <div id="contactSuccess" style="display:none;text-align:center;padding:20px 0">
-        <div style="font-size:2.5rem;margin-bottom:12px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
-        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;margin-bottom:8px"><span data-i18n="contact_sent_h">Message Sent</span></h3>
-        <p style="color:var(--stone);font-size:.9rem"><span data-i18n="contact_sent_p">We will reply within 1 business day. For urgent inquiries use WhatsApp.</span></p>
-      </div>
+        <div class="contact-actions">
+          <button type="submit" data-i18n="contact_open_email">Open email draft →</button>
+          <button type="button" id="contactWhatsApp" data-i18n="contact_open_wa">Open WhatsApp →</button>
+          <button type="button" id="contactCopy" data-i18n="contact_copy">Copy inquiry</button>
+        </div>
+        <p id="contactStatus" role="status" aria-live="polite" style="font-size:.85rem;color:var(--stone);margin-top:12px;min-height:1em"></p>
+        <textarea id="contactCopyText" hidden readonly rows="6" aria-label="Inquiry text" style="width:100%;margin-top:8px;box-sizing:border-box"></textarea>
+        <p style="font-size:.75rem;color:var(--mist);margin-top:12px;text-align:center"><span data-i18n="contact_draft_privacy">Your details are passed to your chosen messaging app only when you choose it.</span> <a href="privacy.html" style="color:var(--stone)" data-i18n="ft_privacy">Privacy Policy</a>.</p>
+        <noscript><p>JavaScript is required for the draft buttons. Contact us directly: <a href="mailto:info@worldkidsfashion.org">info@worldkidsfashion.org</a> or <a href="https://wa.me/995598146418">WhatsApp</a>.</p></noscript>
+      </form>
     </div>
   </div>
 </div>
@@ -128,15 +140,47 @@
 </div></footer>
 <script src="i18n.js"></script><script src="app.js"></script>
 <script>
+// Keep translations local to this page; no change to shared scripts or data.
+const contactTranslations = {
+  ru: {contact_draft_h:'Подготовить запрос',contact_draft_intro:'Заполните данные и выберите почту или WhatsApp. Отправьте сообщение в открывшемся приложении: сама форма ничего не отправляет.',contact_draft_placeholder:'Тип товара или запроса, возраст, количество, страна доставки, срок…',contact_open_email:'Открыть письмо →',contact_open_wa:'Открыть WhatsApp →',contact_copy:'Скопировать запрос',contact_draft_privacy:'Данные передаются выбранному приложению только по вашему действию.',contact_subject_0:'Оптовый заказ',contact_subject_1:'Private Label',contact_subject_2:'Производство на заказ',contact_subject_3:'Образцы',contact_subject_4:'Доставка',contact_subject_5:'Другое',contact_handoff:'Проверьте текст и нажмите «Отправить» в приложении. Если оно не открылось, скопируйте запрос.',contact_copied:'Запрос скопирован. Вставьте его в письмо или WhatsApp и отправьте.',contact_manual:'Скопируйте выделенный текст и отправьте его по почте или WhatsApp.',contact_required:'Заполните это поле.'},
+  tr: {contact_draft_h:'Talebinizi hazırlayın',contact_draft_intro:'Bilgilerinizi girin, e-posta veya WhatsApp seçin. Mesajı açılan uygulamada gönderin; bu form tek başına göndermez.',contact_draft_placeholder:'Ürün veya talep türü, yaş aralığı, miktar, teslimat ülkesi, tarih…',contact_open_email:'E-posta taslağını aç →',contact_open_wa:'WhatsApp aç →',contact_copy:'Talebi kopyala',contact_draft_privacy:'Bilgileriniz yalnızca seçtiğiniz uygulamaya işlem yaptığınızda aktarılır.',contact_subject_0:'Toptan sipariş',contact_subject_1:'Özel marka',contact_subject_2:'Özel üretim',contact_subject_3:'Numune',contact_subject_4:'Teslimat',contact_subject_5:'Diğer',contact_handoff:'Metni kontrol edin ve uygulamada gönderin. Açılmazsa talebi kopyalayın.',contact_copied:'Talep kopyalandı. E-posta veya WhatsApp’a yapıştırıp gönderin.',contact_manual:'Seçili metni kopyalayıp e-posta veya WhatsApp ile gönderin.',contact_required:'Bu alanı doldurun.'},
+  ar: {contact_draft_h:'جهّز استفسارك',contact_draft_intro:'أدخل معلوماتك ثم اختر البريد الإلكتروني أو واتساب. أرسل الرسالة من التطبيق؛ هذا النموذج لا يرسلها بنفسه.',contact_draft_placeholder:'نوع المنتج أو الطلب، الفئة العمرية، الكمية، بلد التسليم، الموعد…',contact_open_email:'فتح مسودة البريد ←',contact_open_wa:'فتح واتساب ←',contact_copy:'نسخ الاستفسار',contact_draft_privacy:'تُمرر بياناتك إلى تطبيق المراسلة الذي تختاره عند اختيارك فقط.',contact_subject_0:'طلب جملة',contact_subject_1:'علامة خاصة',contact_subject_2:'تصنيع مخصص',contact_subject_3:'عينات',contact_subject_4:'الشحن',contact_subject_5:'أخرى',contact_handoff:'راجع النص وأرسله من التطبيق. إذا لم يفتح، انسخ الاستفسار.',contact_copied:'نُسخ الاستفسار. الصقه في البريد أو واتساب وأرسله.',contact_manual:'انسخ النص المحدد وأرسله بالبريد أو واتساب.',contact_required:'املأ هذا الحقل.'}
+};
+Object.keys(contactTranslations).forEach(code => Object.assign(WKF_LANGS[code], contactTranslations[code]));
 wkfInitLang();
-function sendContact() {
-  const name = document.getElementById('c-name').value.trim();
-  const email = document.getElementById('c-email').value.trim();
-  const msg = document.getElementById('c-msg').value.trim();
-  if (!name || !email || !msg) { alert('Please fill in all required fields.'); return; }
-  document.getElementById('contactForm').style.display = 'none';
-  document.getElementById('contactSuccess').style.display = 'block';
+const inquiryForm = document.getElementById('contactForm');
+const contactFields = ['c-name','c-email','c-msg'].map(id => document.getElementById(id));
+const statusText = document.getElementById('contactStatus');
+const copyText = document.getElementById('contactCopyText');
+const contactDefault = {contact_handoff:'Review the text and send it in your app. If it did not open, copy the inquiry.',contact_copied:'Inquiry copied. Paste it into your email or WhatsApp and send it.',contact_manual:'Copy the selected text and send it by email or WhatsApp.',contact_required:'Please fill in this field.'};
+function contactText(key) { return contactTranslations[document.documentElement.lang]?.[key] || contactDefault[key]; }
+function makeInquiry() {
+  for (const field of contactFields) field.setCustomValidity(field.value.trim() ? '' : contactText('contact_required'));
+  if (!inquiryForm.reportValidity()) return null;
+  const [name,email,msg] = contactFields.map(field => field.value.trim());
+  const subject = document.getElementById('c-subject').selectedOptions[0].textContent.trim();
+  return {subject:'WorldKidsFashion: '+subject, body:`Name: ${name}\nBusiness email: ${email}\nSubject: ${subject}\n\n${msg}`};
 }
+function showContactStatus(key) { statusText.dataset.key=key; statusText.textContent=contactText(key); }
+function handoffInquiry(channel) {
+  const inquiry=makeInquiry(); if(!inquiry) return;
+  const enc=encodeURIComponent;
+  showContactStatus('contact_handoff');
+  const link=document.createElement('a');
+  link.href=channel==='email' ? 'mailto:info@worldkidsfashion.org?subject='+enc(inquiry.subject)+'&body='+enc(inquiry.body.replace(/\n/g,'\r\n')) : 'https://wa.me/995598146418?text='+enc(inquiry.body);
+  if(channel==='wa') { link.target='_blank';link.rel='noopener noreferrer'; }
+  document.body.append(link);link.click();link.remove();
+}
+inquiryForm.addEventListener('submit', event => {event.preventDefault();handoffInquiry('email');});
+document.getElementById('contactWhatsApp').addEventListener('click',()=>handoffInquiry('wa'));
+document.getElementById('contactCopy').addEventListener('click',async()=>{
+  const inquiry=makeInquiry();if(!inquiry) return;
+  const content=inquiry.subject+'\n\n'+inquiry.body;
+  try { if(!navigator.clipboard) throw new Error('Clipboard unavailable'); await navigator.clipboard.writeText(content); showContactStatus('contact_copied'); }
+  catch { copyText.value=content;copyText.hidden=false;copyText.focus();copyText.select();showContactStatus('contact_manual'); }
+});
+for(const field of contactFields) field.addEventListener('input',()=>{field.setCustomValidity('');statusText.textContent='';delete statusText.dataset.key;copyText.hidden=true;copyText.value='';});
+new MutationObserver(()=>{if(statusText.dataset.key) showContactStatus(statusText.dataset.key);}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 </script>
 </body>
 </html>
