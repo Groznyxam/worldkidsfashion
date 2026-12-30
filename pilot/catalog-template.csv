@@ -1,0 +1,4 @@
+sku,title,category,size_range,currency,unit_price,pack_multiple,stock_sets,image_url
+DEMO-001,Sample cotton set,sets,2-5 years,USD,12.50,2,80,https://example.org/demo-set.jpg
+DEMO-002,Sample jacket,outerwear,6-9 years,USD,18.00,1,25,https://example.org/demo-jacket.jpg
+DEMO-003,Sample item,unknown,,USD,9.00,1,20,

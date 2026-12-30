@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>WKF | Supplier catalog preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6f2;color:#23211e;font:15px/1.5 system-ui,sans-serif}header{background:#22211f;color:white;padding:20px max(24px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}header strong{font:600 25px Georgia,serif}header span{font-size:12px;letter-spacing:.08em;color:#ddd}main{max-width:1120px;margin: auto;padding:44px 24px}h1{font:400 clamp(34px,5vw,56px)/1.08 Georgia,serif;margin:0 0 12px}h2{font-size:20px;margin:0 0 12px}.lead{color:#665e55;max-width:690px}.notice{background:#eee7d9;padding:14px 18px;border-left:3px solid #aa8657;margin:24px 0}.panel{background:white;border:1px solid #e3ded5;border-radius:10px;padding:24px;margin:20px 0}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}button,a.btn{font:inherit;border-radius:5px;border:1px solid #282521;padding:11px 16px;background:#282521;color:white;cursor:pointer;text-decoration:none;display:inline-block}a.btn,button.secondary{background:white;color:#282521}button:hover,a.btn:hover{opacity:.8}input[type=file]{max-width:100%;font:inherit}small{color:#665e55}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{padding:16px;background:white;border:1px solid #e3ded5;border-radius:8px}.stat b{display:block;font:400 29px Georgia,serif}.stat span{font-size:12px;color:#665e55}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;min-width:720px}th{font-weight:600;color:#6a6158;background:#f8f6f2}td,th{padding:12px 10px;border-bottom:1px solid #e8e3dc;vertical-align:top}.ready{color:#17613c}.review{color:#8c5a06}.invalid{color:#a53030}.error{color:#a53030}#result[hidden]{display:none}footer{color:#746c63;font-size:12px;padding:20px 0}@media(max-width:600px){main{padding:28px 16px}.panel{padding:16px}.stats{grid-template-columns:repeat(2,1fr)}header{padding:16px}header strong{font-size:20px}}
+</style>
+<script defer src="catalog-import.js"></script>
+<script defer src="preview-ui.js"></script>
+</head>
+<body>
+<header><strong>WorldKidsFashion</strong><span>SUPPLIER WORKSPACE</span></header>
+<main>
+<h1>Catalog import preview</h1>
+<p class="lead">Check your spreadsheet before submitting it to the marketplace. Each row represents a product sold in sets or assortment packs.</p>
+<div class="notice"><strong>Test environment / Тестовая версия.</strong> Данные обрабатываются только в этом браузере. Товары не загружаются на сервер и не публикуются.</div>
+<section class="panel">
+<h2>Upload your product list</h2>
+<p>Export your spreadsheet from Excel as UTF-8 CSV, using the template columns. A maximum of 1,000 rows and 2 MB can be previewed.</p>
+<label for="catalog-file"><strong>CSV file</strong></label><p><input type="file" id="catalog-file" accept=".csv,text/csv"></p>
+<div class="buttons"><button id="sample" type="button">Try sample data</button><a class="btn" href="catalog-template.csv" download>Download CSV template</a></div>
+<p role="status" aria-live="polite" id="message"></p>
+</section>
+<section id="result" hidden aria-label="Import results">
+<div class="stats"><div class="stat"><b id="total">0</b><span>Product rows</span></div><div class="stat"><b id="ready">0</b><span>Valid for review</span></div><div class="stat"><b id="review">0</b><span>Needs confirmation</span></div><div class="stat"><b id="invalid">0</b><span>Invalid rows</span></div></div>
+<section class="panel"><h2>Validation results</h2><p><small>Valid data is not permission to publish. Supplier verification, confirmed product data, inventory and photograph rights must still be checked.</small></p>
+<div class="scroll"><table><thead><tr><th>SKU / product</th><th>Category</th><th>Supplier price / set</th><th>Pack / stock</th><th>Status</th><th>Notes</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</section>
+<footer>Offline preview · no connected payment, shipping or production database.</footer>
+</main>
+</body>
+</html>

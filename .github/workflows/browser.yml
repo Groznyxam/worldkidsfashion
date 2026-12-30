@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+      - name: Check marketplace pilot logic
+        run: node --test .github/tests/marketplace-pilot.test.cjs
       - name: Install browser
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright@1.56.1
@@ -31,3 +33,4 @@ jobs:
           trap 'kill "$!"' EXIT
           curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:4173/catalog.html -o /dev/null
           node .github/tests/catalog.cjs
+          node .github/tests/supplier-preview.cjs
