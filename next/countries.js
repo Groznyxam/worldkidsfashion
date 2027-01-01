@@ -16,6 +16,6 @@
  function company(s){return typeof s==='string'&&s.trim().length>=2&&s.trim().length<=200&&/[\p{L}\p{N}]/u.test(s)&&!/[\u0000-\u001f\u007f]/.test(s);}
  function phone(s){if(!s)return true;return /^\+[1-9]\d{6,14}$/.test(s.replace(/[\s().-]/g,''));}
  function website(s){if(!s)return true;try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password&&u.hostname.includes('.')&&s.length<=300;}catch{return false;}}
- globalThis.WKFCountries=Object.freeze({canonical,fill,person,company,phone,website,count:countries.length});
+ globalThis.WKFCountries=Object.freeze({canonical,code:s=>countries.find(x=>x[1]===canonical(s))?.[0],fill,person,company,phone,website,count:countries.length});
 })();
 
