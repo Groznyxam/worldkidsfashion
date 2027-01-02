@@ -168,3 +168,16 @@ body:has(#resetForm) #resetForm button {background:var(--wkf-green);color:white;
  .hdr-inner:has(.wkf-burger) .wkf-burger {order:1;margin-inline-start:auto}
  .hdr-inner:has(.wkf-burger) .hdr-right {order:2;flex-basis:100%}
 }
+/* Dark editorial sections retain legibility and the storefront palette. */
+.lb-hero,.partner-hero,.parents-strip,#season-winter,.sec-dark {
+ background:var(--wkf-green-dark);color:#fff;
+ --mist:#e3e7df;--stone:#e3e7df;--gold:#e5dabd;
+}
+#season-winter {background:var(--wkf-green-dark)!important}
+#season-winter .lb-card {background:#34483d!important}
+#season-winter .lb-card-visual {background:#40584a!important;color:#fff}
+#season-winter .lb-card-link {color:#f5e9c9}
+.lb-hero h1 em,.partner-hero h1 em,.pstat-num {color:#e5dabd}
+.lb-season-btn {border-radius:0}
+.lb-season-btn.active,.lb-season-btn:hover,.partner-hero .btn-primary,.parents-strip .btn-primary,.sec-dark .btn-primary {background:#ebe9de!important;color:var(--wkf-green-dark)!important;border-color:#ebe9de!important}
+.sec-dark .sec-sub {color:#e3e7df}
